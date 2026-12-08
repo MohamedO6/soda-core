@@ -8,7 +8,6 @@ from __future__ import annotations
 import contextlib
 import io
 import os
-import re
 import stat
 import sys
 import tempfile
@@ -18,6 +17,7 @@ from importlib.metadata import distributions
 from ruamel.yaml import YAML
 from soda_core.common.env_config_helper import EnvConfigHelper
 from soda_core.common.logging_constants import soda_logger
+from soda_core.telemetry.plugin_distributions import normalized_name
 
 # v3's file and key, so an install that ran v3 keeps its id. Tried in this order: the first that exists is read, the
 # first that can be created is written.
@@ -165,7 +165,7 @@ def soda_packages() -> list[str]:
     try:
         packages = set()
         for dist in distributions():
-            name = re.sub(r"[-_.]+", "-", dist.metadata["Name"] or "").lower()
+            name = normalized_name(dist.metadata["Name"] or "")
             if name == "soda" or name.startswith("soda-"):
                 packages.add(f"{name}=={dist.version}")
         return sorted(packages)
